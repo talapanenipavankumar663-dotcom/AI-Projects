@@ -1,17 +1,24 @@
 
-from sentence_transformers import SentenceTransformer
-
+from functools import lru_cache
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
-model = SentenceTransformer(MODEL_NAME)
+
+@lru_cache(maxsize=1)
+def get_embedding_model():
+    """Load the embedding model only when first needed."""
+    from sentence_transformers import SentenceTransformer
+
+    return SentenceTransformer(MODEL_NAME)
 
 
 def generate_embeddings(texts: list[str]) -> list[list[float]]:
-    """Generate 384-dimensional embeddings for text inputs."""
+    """Generate normalized 384-dimensional embeddings."""
 
     if not texts:
         return []
+
+    model = get_embedding_model()
 
     embeddings = model.encode(
         texts,
@@ -32,12 +39,10 @@ def generate_single_embedding(text: str) -> list[float]:
     return generate_embeddings([text])[0]
 
 
-
 def generate_question_embedding(question: str) -> list[float]:
-    """Convert a user's question into a normalized 384-dimensional vector."""
+    """Generate a normalized 384-dimensional question embedding."""
 
     if not question or not question.strip():
         raise ValueError("Question cannot be empty")
 
     return generate_single_embedding(question.strip())
-
