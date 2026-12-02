@@ -16,3 +16,4 @@ python-docx
 python-jose[cryptography]
 passlib[bcrypt]
 alembic
+email-validator
