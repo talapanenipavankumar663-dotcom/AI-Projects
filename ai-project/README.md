@@ -57,6 +57,14 @@ secrets. The checked-in `.env.example` files contain names and safe defaults onl
 
 ## Deployment
 
-The frontend is suitable for Vercel and the backend for Render. Supabase
-PostgreSQL/pgvector can be configured through `DATABASE_URL` when database
-integration is implemented.
+The frontend is suitable for Vercel and the backend for Render. Configure
+`DATABASE_URL` to use a persistent PostgreSQL database with the required
+pgvector extension.
+
+Document uploads use the private Supabase Storage bucket `nexus-documents` so
+files remain available across backend deployments and restarts. Create that
+bucket in the Supabase project, then configure `SUPABASE_URL` and
+`SUPABASE_SERVICE_ROLE_KEY` in the backend environment (including local
+`backend/.env`). Keep the service-role key secret and only in the backend.
+Document records and processed chunks are stored in the configured PostgreSQL
+database.

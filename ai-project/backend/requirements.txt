@@ -19,3 +19,4 @@ alembic
 email-validator
 pwdlib[argon2]
 python-multipart
+supabase

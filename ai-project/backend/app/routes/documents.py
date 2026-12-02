@@ -1,11 +1,12 @@
 
 
 from io import BytesIO
+import logging
 import mimetypes
 from pathlib import Path
 import zipfile
 from urllib.parse import quote
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from fastapi import (
     APIRouter,
@@ -16,7 +17,6 @@ from fastapi import (
     UploadFile,
     status,
 )
-from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -26,16 +26,18 @@ from app.models.user import User
 from app.schemas.document import DocumentResponse
 from app.security.dependencies import get_current_user
 from app.services.document_processor import process_document
+from app.services.document_storage import (
+    delete_document_file,
+    download_document_file,
+    restore_document_file,
+    upload_document_file,
+)
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/documents",
     tags=["Documents"],
-)
-
-STORAGE_ROOT = (
-    Path(__file__).resolve().parents[2]
-    / "storage"
-    / "documents"
 )
 
 MAX_FILE_SIZE = 10 * 1024 * 1024
@@ -126,26 +128,23 @@ async def upload_document(
 
     validate_file_content(extension, content)
 
-    # Company ID comes only from the authenticated user.
-    company_directory = STORAGE_ROOT / str(current_user.company_id)
-    company_directory.mkdir(parents=True, exist_ok=True)
-
-    stored_filename = f"{uuid4().hex}{extension}"
-    destination = company_directory / stored_filename
+    storage_path = upload_document_file(
+        company_id=str(current_user.company_id),
+        filename=original_filename,
+        content=content,
+    )
 
     document = Document(
         company_id=current_user.company_id,
         uploaded_by=current_user.id,
         filename=original_filename,
-        storage_path=str(destination),
+        storage_path=storage_path,
         file_type=extension.lstrip("."),
         file_size=len(content),
         status="uploaded",
     )
 
     try:
-        destination.write_bytes(content)
-
         db.add(document)
         db.commit()
         db.refresh(document)
@@ -155,8 +154,12 @@ async def upload_document(
     except Exception:
         db.rollback()
 
-        if destination.exists():
-            destination.unlink()
+        try:
+            delete_document_file(storage_path)
+        except Exception:
+            logger.exception(
+                "Could not remove uploaded file after database failure"
+            )
 
         raise
 
@@ -199,30 +202,15 @@ def view_document(
             detail="Document not found",
         )
 
-    company_directory = (
-        STORAGE_ROOT / str(current_user.company_id)
-    ).resolve()
-    file_path = Path(document.storage_path).resolve()
-
-    if not file_path.is_relative_to(company_directory):
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid document storage path",
-        )
-
-    if not file_path.is_file():
-        raise HTTPException(
-            status_code=404,
-            detail="Document file does not exist",
-        )
+    content = download_document_file(document.storage_path)
 
     media_type = (
         mimetypes.guess_type(document.filename)[0]
         or "application/octet-stream"
     )
 
-    return FileResponse(
-        file_path,
+    return Response(
+        content=content,
         media_type=media_type,
         headers={
             "Content-Disposition": (
@@ -255,44 +243,24 @@ def delete_document(
             detail="Document not found",
         )
 
-    company_directory = (
-        STORAGE_ROOT / str(current_user.company_id)
-    ).resolve()
-
-    file_path = Path(document.storage_path).resolve()
-
-    # Prevent deletion outside this company's storage directory.
-    if not file_path.is_relative_to(company_directory):
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid document storage path",
-        )
-
-    # Temporarily move the file before committing the deletion.
-    quarantine_path = None
-
-    if file_path.exists():
-        quarantine_path = file_path.with_name(
-            f".deleting-{uuid4().hex}"
-        )
-
-        file_path.replace(quarantine_path)
+    content = download_document_file(document.storage_path)
 
     try:
+        delete_document_file(document.storage_path)
         db.delete(document)
         db.commit()
 
     except Exception:
         db.rollback()
 
-        if quarantine_path and quarantine_path.exists():
-            quarantine_path.replace(file_path)
+        try:
+            restore_document_file(document.storage_path, content)
+        except Exception:
+            logger.exception(
+                "Could not restore document after database deletion failure"
+            )
 
         raise
-
-    # Remove the quarantined file after the database commit.
-    if quarantine_path and quarantine_path.exists():
-        quarantine_path.unlink()
 
     return Response(status_code=204)
 
@@ -329,6 +297,7 @@ def process_uploaded_document(
         )
 
     except Exception:
+        logger.exception("Document processing failed")
         raise HTTPException(
             status_code=500,
             detail="Document processing failed. Check backend logs.",
