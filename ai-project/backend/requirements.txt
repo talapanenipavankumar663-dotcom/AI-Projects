@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pydantic
+pydantic-settings
+python-dotenv
+psycopg[binary]
+pgvector
+langchain
+langchain-text-splitters
+langgraph
+langchain-google-genai
+sentence-transformers
+PyMuPDF
+python-docx
+python-jose[cryptography]
+passlib[bcrypt]
