@@ -21,11 +21,15 @@ app = FastAPI(
     description="Enterprise AI Knowledge Platform API",
 )
 
-PRODUCTION_FRONTEND_ORIGIN = "https://nexus-rag-platform.vercel.app"
-allowed_origins = [settings.frontend_origin]
-
-if PRODUCTION_FRONTEND_ORIGIN not in allowed_origins:
-    allowed_origins.append(PRODUCTION_FRONTEND_ORIGIN)
+PRODUCTION_FRONTEND_ORIGINS = (
+    "https://nexus-rag-platform.vercel.app",
+)
+allowed_origins = {
+    origin.strip()
+    for origin in settings.frontend_origin.split(",")
+    if origin.strip()
+}
+allowed_origins.update(PRODUCTION_FRONTEND_ORIGINS)
 
 app.add_middleware(
     CORSMiddleware,

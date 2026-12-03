@@ -29,6 +29,8 @@ def process_document(
 
     # Mark processing before starting the pipeline.
     document.status = "processing"
+    document.processing_error = None
+    document.chunk_count = 0
     db.commit()
 
     try:
@@ -65,6 +67,8 @@ def process_document(
 
         # 6. Mark the document as successfully processed.
         document.status = "processed"
+        document.chunk_count = stored_count
+        document.processing_error = None
         db.commit()
 
         return {
@@ -76,7 +80,7 @@ def process_document(
             "embedding_dimensions": 384,
         }
 
-    except Exception:
+    except Exception as error:
         db.rollback()
 
         # Record failure without leaving the document stuck
@@ -85,6 +89,7 @@ def process_document(
 
         if failed_document is not None:
             failed_document.status = "failed"
+            failed_document.processing_error = str(error)
             db.commit()
 
         raise

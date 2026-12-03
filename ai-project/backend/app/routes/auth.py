@@ -12,7 +12,7 @@ from fastapi import (
     status,
 )
 from fastapi.responses import FileResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -62,8 +62,9 @@ def register(
     data: RegisterRequest,
     db: Session = Depends(get_db),
 ):
+    normalized_email = str(data.email).strip().lower()
     existing_user = db.scalar(
-        select(User).where(User.email == data.email)
+        select(User).where(func.lower(func.trim(User.email)) == normalized_email)
     )
 
     if existing_user:
@@ -81,7 +82,7 @@ def register(
         user = User(
             company_id=company.id,
             full_name=data.full_name,
-            email=data.email,
+            email=normalized_email,
             password_hash=hash_password(data.password),
             role="company_admin",
             is_active=True,
@@ -102,8 +103,9 @@ def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db),
 ):
+    normalized_email = form_data.username.strip().lower()
     user = db.scalar(
-        select(User).where(User.email == form_data.username)
+        select(User).where(func.lower(func.trim(User.email)) == normalized_email)
     )
 
     if not user or not verify_password(

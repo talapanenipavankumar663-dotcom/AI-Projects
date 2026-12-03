@@ -68,3 +68,51 @@ bucket in the Supabase project, then configure `SUPABASE_URL` and
 `backend/.env`). Keep the service-role key secret and only in the backend.
 Document records and processed chunks are stored in the configured PostgreSQL
 database.
+
+## Environment checklist
+
+### Render backend
+
+- `DATABASE_URL`: persistent PostgreSQL connection string.
+- `JWT_SECRET_KEY` (or legacy `JWT_SECRET`): stable, high-entropy JWT secret.
+- `JWT_ALGORITHM`: normally `HS256`.
+- `ACCESS_TOKEN_EXPIRE_MINUTES`: access-token lifetime.
+- `GOOGLE_API_KEY`: Google Gemini API key used by the existing RAG services.
+- `FRONTEND_ORIGIN`: deployed Vercel origin.
+- `SUPABASE_URL`: project API URL, such as `https://PROJECT_ID.supabase.co`.
+- `SUPABASE_SERVICE_ROLE_KEY`: backend-only privileged Supabase key.
+
+Do not put a PostgreSQL connection string or API key in `SUPABASE_URL`.
+The backend validates this value and creates private bucket `nexus-documents`
+when the service-role key has bucket-management permission.
+
+### Vercel frontend
+
+- `VITE_API_BASE_URL`: Render API base URL ending in `/api/v1`.
+
+Do not place Supabase service-role keys or other backend secrets in Vite
+environment variables.
+
+### Supabase
+
+1. Create the private `nexus-documents` bucket.
+2. Set its file-size limit to at least 30 MB.
+3. Keep the bucket private.
+4. Enable the PostgreSQL `vector` extension.
+5. Run `alembic upgrade head` after deployment configuration is ready.
+
+## Database and local commands
+
+```powershell
+cd backend
+python -m pip install -r requirements.txt
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+```powershell
+cd frontend
+npm install
+npm run dev
+npm run build
+```

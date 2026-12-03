@@ -63,7 +63,7 @@ export function AuthProvider({ children }) {
       throw new Error('Login response did not contain an access token.')
     }
 
-    sessionStorage.setItem('nexus_access_token', token)
+    localStorage.setItem('nexus_access_token', token)
 
     try {
       const userResponse = await getCurrentUser()
@@ -79,7 +79,7 @@ export function AuthProvider({ children }) {
     let active = true
 
     async function restoreSession() {
-      const token = sessionStorage.getItem('nexus_access_token')
+      const token = localStorage.getItem('nexus_access_token')
 
       if (!token) {
         if (active) setLoading(false)

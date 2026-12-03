@@ -3,13 +3,14 @@ import axios from 'axios'
 
 const api = axios.create({
   baseURL:
-    import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1',
-  timeout: 30000,
+    import.meta.env.VITE_API_BASE_URL ||
+    (import.meta.env.PROD ? '/api/v1' : 'http://localhost:8000/api/v1'),
+  timeout: 120000,
 })
 
 // Attach authentication token
 api.interceptors.request.use((config) => {
-  const token = sessionStorage.getItem('nexus_access_token')
+  const token = localStorage.getItem('nexus_access_token')
 
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
@@ -62,7 +63,7 @@ export function registerUser(userData) {
 }
 
 export function logoutUser() {
-  sessionStorage.removeItem('nexus_access_token')
+  localStorage.removeItem('nexus_access_token')
 }
 
 // Documents
@@ -76,11 +77,11 @@ export function getDocumentFile(documentId) {
   })
 }
 
-export function uploadDocument(file) {
+export function uploadDocument(file, onUploadProgress) {
   const formData = new FormData()
   formData.append('file', file)
 
-  return api.post('/documents/upload', formData)
+  return api.post('/documents/upload', formData, { onUploadProgress })
 }
 
 export function processDocument(documentId) {

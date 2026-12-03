@@ -6,6 +6,7 @@ from sqlalchemy import (
     BigInteger,
     DateTime,
     ForeignKey,
+    Integer,
     String,
     func,
 )
@@ -52,6 +53,11 @@ class Document(Base):
         nullable=False,
     )
 
+    mime_type: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
+
     file_size: Mapped[int] = mapped_column(
         BigInteger,
         nullable=False,
@@ -60,6 +66,17 @@ class Document(Base):
     status: Mapped[str] = mapped_column(
         String(30),
         default="uploaded",
+        nullable=False,
+    )
+
+    processing_error: Mapped[str | None] = mapped_column(
+        String(1000),
+        nullable=True,
+    )
+
+    chunk_count: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
         nullable=False,
     )
 

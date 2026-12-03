@@ -40,9 +40,16 @@ router = APIRouter(
     tags=["Documents"],
 )
 
-MAX_FILE_SIZE = 10 * 1024 * 1024
+MAX_FILE_SIZE = 30 * 1024 * 1024
 
-ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt"}
+ALLOWED_EXTENSIONS = {
+    ".pdf", ".doc", ".docx", ".txt", ".csv", ".xls", ".xlsx",
+    ".ppt", ".pptx", ".json",
+}
+
+EXTRACTABLE_EXTENSIONS = {
+    ".pdf", ".docx", ".txt", ".csv", ".xlsx", ".json",
+}
 
 
 def validate_file_content(extension: str, content: bytes) -> None:
@@ -109,7 +116,7 @@ async def upload_document(
     if extension not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=400,
-            detail="Only PDF, DOCX and TXT files are supported",
+            detail="Unsupported file type",
         )
 
     content = await file.read(MAX_FILE_SIZE + 1)
@@ -123,7 +130,7 @@ async def upload_document(
     if len(content) > MAX_FILE_SIZE:
         raise HTTPException(
             status_code=413,
-            detail="File size must not exceed 10 MB",
+            detail="File size must not exceed 30 MB",
         )
 
     validate_file_content(extension, content)
@@ -140,14 +147,43 @@ async def upload_document(
         filename=original_filename,
         storage_path=storage_path,
         file_type=extension.lstrip("."),
+        mime_type=file.content_type or mimetypes.guess_type(original_filename)[0],
         file_size=len(content),
-        status="uploaded",
+        status="uploaded" if extension in EXTRACTABLE_EXTENSIONS else "unsupported",
+        processing_error=(
+            None
+            if extension in EXTRACTABLE_EXTENSIONS
+            else "Stored successfully, but automatic text extraction is not available for this format."
+        ),
     )
 
     try:
         db.add(document)
         db.commit()
         db.refresh(document)
+
+        if extension in EXTRACTABLE_EXTENSIONS:
+            try:
+                process_document(
+                    db=db,
+                    document_id=document.id,
+                    company_id=current_user.company_id,
+                )
+                db.refresh(document)
+            except Exception:
+                db.rollback()
+                logger.exception(
+                    "Document uploaded but automatic processing failed",
+                    extra={"document_id": str(document.id)},
+                )
+                failed_document = db.get(Document, document.id)
+                if failed_document is not None:
+                    failed_document.status = "failed"
+                    failed_document.processing_error = (
+                        "Automatic processing failed. Use the Process action to retry."
+                    )
+                    db.commit()
+                    db.refresh(document)
 
         return document
 

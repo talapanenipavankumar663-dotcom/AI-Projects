@@ -57,9 +57,17 @@ function getStatus(status = '') {
 
   if (value === 'processed' || value === 'completed') {
     return {
-      label: 'Processed',
+      label: 'Uploaded',
       className: 'document-status processed',
       icon: CheckCircle2,
+    }
+  }
+
+  if (value === 'uploaded') {
+    return {
+      label: 'Uploaded',
+      className: 'document-status pending',
+      icon: FileUp,
     }
   }
 
@@ -76,6 +84,14 @@ function getStatus(status = '') {
       label: 'Processing',
       className: 'document-status processing',
       icon: LoaderCircle,
+    }
+  }
+
+  if (value === 'unsupported') {
+    return {
+      label: 'Stored - not searchable',
+      className: 'document-status failed',
+      icon: AlertCircle,
     }
   }
 
@@ -98,6 +114,7 @@ export default function Documents() {
   const [search, setSearch] = useState('')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [uploadProgress, setUploadProgress] = useState(0)
 
   async function loadDocuments() {
     try {
@@ -130,12 +147,27 @@ export default function Documents() {
     if (!files.length) return
 
     setUploading(true)
+    setUploadProgress(0)
     setError('')
     setSuccess('')
 
+    const oversizedFile = files.find((file) => file.size > 30 * 1024 * 1024)
+    if (oversizedFile) {
+      setError(`${oversizedFile.name} exceeds the 30 MB upload limit.`)
+      setUploading(false)
+      event.target.value = ''
+      return
+    }
+
     try {
       for (const file of files) {
-        await uploadDocument(file)
+        await uploadDocument(file, (progressEvent) => {
+          if (progressEvent.total) {
+            setUploadProgress(
+              Math.round((progressEvent.loaded * 100) / progressEvent.total)
+            )
+          }
+        })
       }
 
       setSuccess(
@@ -150,6 +182,7 @@ export default function Documents() {
       )
     } finally {
       setUploading(false)
+      setUploadProgress(0)
 
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
@@ -274,13 +307,15 @@ export default function Documents() {
             ? <LoaderCircle size={18} className="spin" />
             : <FileUp size={18} />}
 
-          {uploading ? 'Uploading...' : 'Upload Documents'}
+          {uploading
+            ? `Uploading${uploadProgress ? ` ${uploadProgress}%` : '...'}`
+            : 'Upload Documents'}
         </button>
 
         <input
           ref={fileInputRef}
           type="file"
-          accept=".pdf,.docx,.txt"
+          accept=".pdf,.doc,.docx,.txt,.csv,.xls,.xlsx,.ppt,.pptx,.json"
           multiple
           hidden
           onChange={handleUpload}
@@ -480,7 +515,7 @@ export default function Documents() {
                               : <Eye size={16} />}
                           </button>
 
-                          {doc.status?.toLowerCase() !== 'processed' && (
+                          {!['processed', 'unsupported'].includes(doc.status?.toLowerCase()) && (
                             <button
                               className="document-action process"
                               title="Process document"
