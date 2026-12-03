@@ -1,3 +1,4 @@
+
 """add document processing metadata
 
 Revision ID: b2c1d4e5f6a7
@@ -6,7 +7,6 @@ Revises: a7e44c9e218b
 from typing import Sequence, Union
 
 from alembic import op
-import sqlalchemy as sa
 
 
 revision: str = "b2c1d4e5f6a7"
@@ -16,16 +16,27 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.add_column("documents", sa.Column("mime_type", sa.String(length=255), nullable=True))
-    op.add_column("documents", sa.Column("processing_error", sa.String(length=1000), nullable=True))
-    op.add_column(
-        "documents",
-        sa.Column("chunk_count", sa.Integer(), nullable=False, server_default="0"),
-    )
-    op.alter_column("documents", "chunk_count", server_default=None)
+    op.execute("""
+        ALTER TABLE documents
+        ADD COLUMN IF NOT EXISTS mime_type VARCHAR(255)
+    """)
+
+    op.execute("""
+        ALTER TABLE documents
+        ADD COLUMN IF NOT EXISTS processing_error VARCHAR(1000)
+    """)
+
+    op.execute("""
+        ALTER TABLE documents
+        ADD COLUMN IF NOT EXISTS chunk_count INTEGER NOT NULL DEFAULT 0
+    """)
+
+    op.execute("""
+        ALTER TABLE documents
+        ALTER COLUMN chunk_count DROP DEFAULT
+    """)
 
 
 def downgrade() -> None:
-    op.drop_column("documents", "chunk_count")
-    op.drop_column("documents", "processing_error")
-    op.drop_column("documents", "mime_type")
+    # Preserve existing document metadata columns and data.
+    pass
