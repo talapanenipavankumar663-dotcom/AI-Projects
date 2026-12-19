@@ -1,0 +1,18 @@
+Hello {{ appointment.customer_name }},
+
+We are sorry, but Celebrity Salon is unable to accept your appointment request.
+
+Booking reference: {{ appointment.booking_reference|upper }}
+Service: {{ appointment.service.service_name }}
+Date: {{ appointment.booking_date|date:"l, d F Y" }}
+Time: {{ appointment.booking_time|time:"h:i A" }}
+Duration: {{ appointment.service.duration }} minutes
+Price: INR {{ appointment.service.price|floatformat:2 }}
+Status: Rejected
+
+Please choose another available time or contact us and we will be happy to help.
+
+Celebrity Salon
+{{ studio_phone }}
+{{ studio_email }}
+{{ studio_address }}

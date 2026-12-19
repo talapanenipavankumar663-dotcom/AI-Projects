@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;background:#11100d;color:#f5eee0;font-family:Arial,sans-serif">
+  <div style="max-width:600px;margin:0 auto;padding:28px 18px">
+    <div style="padding:24px;background:#1a1711;border:1px solid #816331">
+      <p style="margin:0;color:#e5bf69;font-family:Georgia,serif;font-size:26px">Celebrity Salon</p>
+      <p style="margin:20px 0 8px;color:#e5bf69;text-transform:uppercase;letter-spacing:2px;font-size:12px">Appointment update</p>
+      <h1 style="margin:0 0 18px;font-family:Georgia,serif;font-size:30px;font-weight:400">Hello {{ appointment.customer_name }},</h1>
+      <p>We are sorry, but Celebrity Salon is unable to accept this appointment request. Please choose another available time or contact us and we'll be happy to help.</p>
+      <table role="presentation" style="width:100%;border-collapse:collapse">
+        <tr><td style="padding:9px 0;color:#c7b98f">Booking reference</td><td style="padding:9px 0;text-align:right">{{ appointment.booking_reference|upper }}</td></tr>
+        <tr><td style="padding:9px 0;color:#c7b98f">Service</td><td style="padding:9px 0;text-align:right">{{ appointment.service.service_name }}</td></tr>
+        <tr><td style="padding:9px 0;color:#c7b98f">Date</td><td style="padding:9px 0;text-align:right">{{ appointment.booking_date|date:"l, d F Y" }}</td></tr>
+        <tr><td style="padding:9px 0;color:#c7b98f">Time</td><td style="padding:9px 0;text-align:right">{{ appointment.booking_time|time:"h:i A" }}</td></tr>
+        <tr><td style="padding:9px 0;color:#c7b98f">Duration</td><td style="padding:9px 0;text-align:right">{{ appointment.service.duration }} minutes</td></tr>
+        <tr><td style="padding:9px 0;color:#c7b98f">Price</td><td style="padding:9px 0;text-align:right">INR {{ appointment.service.price|floatformat:2 }}</td></tr>
+        <tr><td style="padding:9px 0;color:#c7b98f">Status</td><td style="padding:9px 0;text-align:right;color:#e5a099">Rejected</td></tr>
+      </table>
+      <p style="margin:24px 0 0;padding-top:18px;border-top:1px solid #40331c;color:#c7b98f;font-size:13px">
+        Call {{ studio_phone }} or email {{ studio_email }}.<br>{{ studio_address }}
+      </p>
+    </div>
+  </div>
+</body>
+</html>

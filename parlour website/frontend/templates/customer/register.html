@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Create Customer Account | Celebrity Salon{% endblock %}
+{% block content %}
+<section class="account-page section-pad">
+  <div class="account-card">
+    <span class="eyebrow">YOUR VISITS, TOGETHER</span>
+    <h1>Create an <em>account</em></h1>
+    <p>An account lets you book appointments and view their status securely.</p>
+    <form method="post" class="account-form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+      <div class="form-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}
+        {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      </div>
+      {% endfor %}
+      <button class="button button-gold form-submit" type="submit">Create account <span aria-hidden="true">↗</span></button>
+    </form>
+    <p class="account-switch">Already registered? <a href="{% url 'customer_login' %}">Login</a></p>
+  </div>
+</section>
+{% endblock %}

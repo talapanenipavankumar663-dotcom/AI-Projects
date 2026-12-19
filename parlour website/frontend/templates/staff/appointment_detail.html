@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Booking Details | Celebrity Salon{% endblock %}
+{% block content %}
+<section class="customer-bookings section-pad">
+  <a class="text-link" href="{% url 'staff_dashboard' %}">Back to dashboard</a>
+  <article class="customer-booking-card staff-detail-card">
+    <div class="customer-booking-heading">
+      <div><span class="eyebrow">BOOKING REFERENCE</span><strong>{{ appointment.booking_reference|upper }}</strong></div>
+      <span class="status-badge status-{{ appointment.status }}">{% if appointment.status == "cancelled" %}Rejected{% else %}{{ appointment.get_status_display }}{% endif %}</span>
+    </div>
+    <dl class="booking-details-grid">
+      <div><dt>Customer</dt><dd>{{ appointment.customer_name }}</dd></div>
+      <div><dt>Mobile</dt><dd><a href="tel:{{ appointment.mobile_number }}">{{ appointment.mobile_number }}</a></dd></div>
+      <div><dt>Email</dt><dd><a href="mailto:{{ appointment.email }}">{{ appointment.email }}</a></dd></div>
+      <div><dt>Service</dt><dd>{{ appointment.service.service_name }}</dd></div>
+      <div><dt>Date</dt><dd>{{ appointment.booking_date|date:"l, d M Y" }}</dd></div>
+      <div><dt>Time</dt><dd>{{ appointment.booking_time|time:"h:i A" }}</dd></div>
+      <div><dt>Duration</dt><dd>{{ appointment.service.duration }} minutes</dd></div>
+      <div><dt>Price</dt><dd>₹{{ appointment.service.price|floatformat:0 }}</dd></div>
+      <div><dt>Requested</dt><dd>{{ appointment.created_at|date:"d M Y, h:i A" }}</dd></div>
+    </dl>
+    {% if appointment.status == "pending" %}
+    <div class="detail-action-row">
+      <form method="post" action="{% url 'staff_accept_appointment' appointment.pk %}">
+        {% csrf_token %}<button class="button button-gold" type="submit">Accept appointment</button>
+      </form>
+      <form method="post" action="{% url 'staff_reject_appointment' appointment.pk %}" data-confirm-submit="Reject this appointment and notify the customer?">
+        {% csrf_token %}<button class="button button-outline" type="submit">Reject appointment</button>
+      </form>
+    </div>
+    {% elif appointment.status == "confirmed" %}
+    <form method="post" action="{% url 'staff_complete_appointment' appointment.pk %}" data-confirm-submit="Mark this appointment as completed?">
+      {% csrf_token %}<button class="button button-gold" type="submit">Mark completed</button>
+    </form>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

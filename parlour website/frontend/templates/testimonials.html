@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Client Stories | Celebrity Salon{% endblock %}
+{% block content %}
+<section class="page-intro"><span class="eyebrow">KIND WORDS, KEPT CLOSE</span><h1>Little stories.<br><em>Lovely moments.</em></h1><p>Thoughtful care is always better when it feels personal.</p></section>
+<section class="testimonial-section section-pad">
+  <div class="reviews-summary"><span class="eyebrow">{{ review_count }} published {% if review_count == 1 %}story{% else %}stories{% endif %}</span><p>Stories are added by the studio; illustrative samples are clearly labeled. We don't publish invented customer reviews.</p></div>
+  {% if testimonials %}
+  <div class="testimonial-grid">{% for item in testimonials %}<article class="testimonial-card reveal"><span class="stars" aria-label="{{ item.rating }} out of 5 stars">{% for _ in "12345" %}{% if forloop.counter <= item.rating %}★{% else %}☆{% endif %}{% endfor %}</span><blockquote>“{{ item.review }}”</blockquote><div class="review-author"><span class="review-avatar">{{ item.customer_name|slice:":1"|upper }}</span><span><strong>{{ item.customer_name }}</strong>{% if item.is_demo %}<small>Illustrative sample review</small>{% else %}<small>Client story</small>{% endif %}</span></div></article>{% endfor %}</div>
+  {% else %}<div class="empty-state"><span class="eyebrow">A SPACE FOR YOUR STORIES</span><h2>Every visit is its own story.</h2><p>Client stories will appear here as they become available.</p></div>{% endif %}
+  {% if page_obj.has_other_pages %}
+  <nav class="review-pagination" aria-label="Review pages" aria-live="polite">
+    {% if page_obj.has_previous %}<a class="button button-outline" href="?page={{ page_obj.previous_page_number }}">← Previous</a>{% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="button button-gold" data-load-more href="?page={{ page_obj.next_page_number }}">More reviews <span aria-hidden="true">↗</span></a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Appointment Confirmed - GLAMORA BEAUTY STUDIO</title>
+</head>
+
+<body style="margin:0; padding:0; background-color:#11100d; color:#f5eee0; font-family:Arial,Helvetica,sans-serif;">
+
+    <div style="max-width:600px; margin:0 auto; padding:28px 18px;">
+
+        <div style="padding:30px 25px; background-color:#1a1711; border:1px solid #816331;">
+
+            <!-- Studio Branding -->
+            <p style="margin:0; color:#e5bf69; font-family:Georgia,serif; font-size:27px; letter-spacing:1px;">
+                GLAMORA BEAUTY STUDIO
+            </p>
+
+            <p style="margin:10px 0 25px; color:#c7b98f; font-size:11px; letter-spacing:3px; text-transform:uppercase;">
+                Beauty • Elegance • Confidence
+            </p>
+
+            <!-- Confirmation Heading -->
+            <p style="margin:0 0 10px; color:#e5bf69; font-size:12px; font-weight:bold; letter-spacing:2px; text-transform:uppercase;">
+                Appointment Confirmed
+            </p>
+
+            <h1 style="margin:0 0 18px; color:#f5eee0; font-family:Georgia,serif; font-size:29px; font-weight:400; line-height:1.4;">
+                We look forward to seeing you, {{ appointment.customer_name }}!
+            </h1>
+
+            <p style="color:#d8d0c0; font-size:15px; line-height:1.7;">
+                Wonderful news! Your appointment at GLAMORA BEAUTY STUDIO has been successfully confirmed.
+                We are excited to welcome you.
+            </p>
+
+            <!-- Booking Details -->
+            <div style="margin-top:25px; padding:18px; background-color:#242016; border:1px solid #40331c;">
+
+                <h2 style="margin:0 0 15px; color:#e5bf69; font-family:Georgia,serif; font-size:21px; font-weight:400;">
+                    Your Booking Details
+                </h2>
+
+                <table role="presentation" style="width:100%; border-collapse:collapse; color:#f5eee0; font-size:14px;">
+
+                    <tr>
+                        <td style="padding:11px 0; color:#c7b98f;">Booking Reference</td>
+                        <td style="padding:11px 0; text-align:right; font-weight:bold;">
+                            {{ appointment.booking_reference|upper }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:11px 0; color:#c7b98f;">Customer</td>
+                        <td style="padding:11px 0; text-align:right;">
+                            {{ appointment.customer_name }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:11px 0; color:#c7b98f;">Service</td>
+                        <td style="padding:11px 0; text-align:right;">
+                            {{ appointment.service.service_name }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:11px 0; color:#c7b98f;">Date</td>
+                        <td style="padding:11px 0; text-align:right;">
+                            {{ appointment.booking_date|date:"l, d F Y" }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:11px 0; color:#c7b98f;">Time</td>
+                        <td style="padding:11px 0; text-align:right;">
+                            {{ appointment.booking_time|time:"h:i A" }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:11px 0; color:#c7b98f;">Duration</td>
+                        <td style="padding:11px 0; text-align:right;">
+                            {{ appointment.service.duration }} minutes
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:11px 0; color:#c7b98f;">Price</td>
+                        <td style="padding:11px 0; text-align:right;">
+                            INR {{ appointment.service.price|floatformat:2 }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:13px 0; color:#c7b98f; border-top:1px solid #40331c;">
+                            Status
+                        </td>
+                        <td style="padding:13px 0; text-align:right; color:#9bd2a0; font-weight:bold; border-top:1px solid #40331c;">
+                            CONFIRMED
+                        </td>
+                    </tr>
+
+                </table>
+            </div>
+
+            <!-- Customer Message -->
+            <p style="margin:25px 0 12px; color:#e5bf69; font-family:Georgia,serif; font-size:19px;">
+                Thank you for choosing us!
+            </p>
+
+            <p style="margin:0; color:#d8d0c0; font-size:14px; line-height:1.7;">
+                Please arrive a few minutes before your scheduled appointment.
+                If you need assistance or want to make changes, contact our studio.
+            </p>
+
+            <!-- Contact Information -->
+            <div style="margin-top:28px; padding-top:20px; border-top:1px solid #40331c;">
+
+                <p style="margin:0 0 12px; color:#e5bf69; font-family:Georgia,serif; font-size:19px;">
+                    GLAMORA BEAUTY STUDIO
+                </p>
+
+                <p style="margin:6px 0; color:#c7b98f; font-size:13px;">
+                    Phone: {{ studio_phone }}
+                </p>
+
+                <p style="margin:6px 0; color:#c7b98f; font-size:13px;">
+                    Email: {{ studio_email }}
+                </p>
+
+                <p style="margin:6px 0; color:#c7b98f; font-size:13px; line-height:1.6;">
+                    Address: {{ studio_address }}
+                </p>
+
+            </div>
+
+            <!-- Footer -->
+            <p style="margin:25px 0 0; color:#8d826b; text-align:center; font-size:11px; line-height:1.6;">
+                This is an automated appointment confirmation email.<br>
+                We look forward to welcoming you!
+            </p>
+
+        </div>
+    </div>
+
+</body>
+</html>

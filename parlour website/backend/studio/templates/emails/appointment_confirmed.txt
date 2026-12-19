@@ -1,0 +1,37 @@
+GLAMORA BEAUTY STUDIO
+Beauty • Elegance • Confidence
+
+APPOINTMENT CONFIRMED!
+
+Hello {{ appointment.customer_name }},
+
+Wonderful news! Your appointment at GLAMORA BEAUTY STUDIO has been successfully confirmed.
+
+YOUR BOOKING DETAILS
+------------------------------
+
+Booking Reference: {{ appointment.booking_reference|upper }}
+Customer Name: {{ appointment.customer_name }}
+Service: {{ appointment.service.service_name }}
+Date: {{ appointment.booking_date|date:"l, d F Y" }}
+Time: {{ appointment.booking_time|time:"h:i A" }}
+Duration: {{ appointment.service.duration }} minutes
+Price: INR {{ appointment.service.price|floatformat:2 }}
+Status: CONFIRMED
+
+------------------------------
+
+Thank you for choosing GLAMORA BEAUTY STUDIO!
+
+Please arrive a few minutes before your scheduled appointment.
+
+For assistance or booking changes, contact us:
+
+GLAMORA BEAUTY STUDIO
+Phone: {{ studio_phone }}
+Email: {{ studio_email }}
+Address: {{ studio_address }}
+
+We look forward to welcoming you!
+
+This is an automated appointment confirmation email.

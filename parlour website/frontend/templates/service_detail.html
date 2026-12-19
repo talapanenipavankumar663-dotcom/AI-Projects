@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ service.service_name }} | Celebrity Salon{% endblock %}
+{% block content %}
+<section class="detail-layout section-pad">
+  <div class="detail-image">{% if service.image %}<img src="{{ service.image.url }}" alt="{{ service.service_name }}">{% else %}<img src="{{ service.image_url }}" alt="{{ service.service_name }}">{% endif %}</div>
+  <div class="detail-copy"><a class="back-link" href="{% url 'services' %}">← Back to services</a><span class="eyebrow">{{ service.get_category_display }} · {{ service.duration }} MINUTES</span><h1>{{ service.service_name }}</h1><span class="detail-price">₹{{ service.price|floatformat:0 }}</span><p>{{ service.description }}</p><p>Every visit starts with a conversation, so we can tailor your appointment to what feels right for you.</p><a class="button button-dark" href="{% url 'booking' %}?service={{ service.pk }}">Book this service <span aria-hidden="true">↗</span></a><span class="detail-note">Your appointment request will be saved and given a unique booking reference.</span></div>
+</section>
+{% endblock %}

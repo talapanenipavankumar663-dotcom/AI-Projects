@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Book an Appointment | Celebrity Salon{% endblock %}
+{% block content %}
+<section class="booking-layout section-pad">
+  <div class="booking-intro"><span class="eyebrow">YOUR TIME, YOUR WAY</span><h1>Let's make a little<br><em>time for you.</em></h1><p>Choose your service and a time that suits. We'll be in touch to confirm your appointment.</p><div class="booking-aside"><span class="booking-aside-icon">✦</span><p>Your request is saved securely, and you'll receive a reference as soon as it's submitted.</p></div></div>
+  <form class="form-card" method="post" novalidate data-slot-availability-url="{% url 'slot_availability' %}">
+    {% csrf_token %}
+    <h2>Plan your visit</h2><p class="form-subtitle">A few details and you're all set.</p>
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="form-grid">
+      {% for field in form %}
+      <div class="form-field {% if field.name == 'service' %}form-wide{% endif %}">
+        <label for="{{ field.id_for_label }}">{{ field.label }} <span>*</span></label>
+        {{ field }}
+        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+        {% if field.name == 'booking_time' %}<small id="booking-hours">Monday–Saturday: 6:00 AM–11:00 PM. Sunday: 6:00 AM–1:00 PM. Festival hours may vary.</small>{% endif %}
+        {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    <button class="button button-gold form-submit" type="submit">Request appointment <span aria-hidden="true">↗</span></button>
+    <p class="form-privacy">Your details are only used to manage this appointment request.</p>
+  </form>
+</section>
+{% endblock %}

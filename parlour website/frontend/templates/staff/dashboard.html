@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | Celebrity Salon{% endblock %}
+{% block content %}
+<section class="staff-dashboard section-pad">
+  <div class="dashboard-topbar">
+    <div class="dashboard-heading">
+      <div>
+        <span class="eyebrow">CELEBRITY SALON · STAFF</span>
+        <h1>Appointment <em>Dashboard</em></h1>
+        <p>Review and manage customer appointment requests.</p>
+      </div>
+    </div>
+    <div class="dashboard-tools">
+      <div class="notification-wrap" data-notification-url="{% url 'staff_notifications' %}">
+        <button class="notification-toggle" type="button" data-notification-toggle aria-expanded="false" aria-label="Pending appointment notifications">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg>
+          <span class="notification-count" data-notification-count>0</span>
+        </button>
+        <div class="notification-dropdown" data-notification-dropdown hidden>
+          <h2>Pending requests</h2>
+          <div data-notification-items><p class="notification-empty">Loading notifications…</p></div>
+        </div>
+      </div>
+      <form method="post" action="{% url 'staff_logout' %}">
+        {% csrf_token %}
+        <button class="button button-outline" type="submit">Log out</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="dashboard-stats">
+    <article class="dashboard-stat"><span>Total Bookings</span><strong>{{ summary.total }}</strong></article>
+    <article class="dashboard-stat"><span>Today's Bookings</span><strong>{{ summary.today }}</strong></article>
+    <article class="dashboard-stat stat-pending"><span>Pending</span><strong>{{ summary.pending }}</strong></article>
+    <article class="dashboard-stat stat-confirmed"><span>Confirmed</span><strong>{{ summary.confirmed }}</strong></article>
+    <article class="dashboard-stat stat-rejected"><span>Rejected / Cancelled</span><strong>{{ summary.rejected }}</strong></article>
+    <article class="dashboard-stat stat-completed"><span>Completed</span><strong>{{ summary.completed }}</strong></article>
+  </div>
+
+  <form method="get" class="dashboard-filters">
+    <label>Status
+      <select name="status">
+        <option value="all"{% if filters.status == "all" %} selected{% endif %}>All bookings</option>
+        <option value="pending"{% if filters.status == "pending" %} selected{% endif %}>Pending</option>
+        <option value="confirmed"{% if filters.status == "confirmed" %} selected{% endif %}>Confirmed</option>
+        <option value="rejected"{% if filters.status == "rejected" or filters.status == "cancelled" %} selected{% endif %}>Rejected / Cancelled</option>
+        <option value="completed"{% if filters.status == "completed" %} selected{% endif %}>Completed</option>
+      </select>
+    </label>
+    <label>Date
+      <select name="date_filter" data-date-filter>
+        <option value="all"{% if filters.date_filter == "all" %} selected{% endif %}>All dates</option>
+        <option value="today"{% if filters.date_filter == "today" %} selected{% endif %}>Today</option>
+        <option value="yesterday"{% if filters.date_filter == "yesterday" %} selected{% endif %}>Yesterday</option>
+        <option value="tomorrow"{% if filters.date_filter == "tomorrow" %} selected{% endif %}>Tomorrow</option>
+        <option value="this_week"{% if filters.date_filter == "this_week" %} selected{% endif %}>This week</option>
+        <option value="this_month"{% if filters.date_filter == "this_month" %} selected{% endif %}>This month</option>
+        <option value="custom"{% if filters.date_filter == "custom" %} selected{% endif %}>Custom date</option>
+      </select>
+    </label>
+    <label class="custom-date-field">Custom date
+      <input type="date" name="custom_date" value="{{ filters.custom_date }}">
+    </label>
+    <label class="dashboard-search">Search
+      <input type="search" name="q" value="{{ filters.search }}" placeholder="Name, phone, email, reference, service">
+    </label>
+    <button class="button button-gold" type="submit">Apply filters</button>
+    <a class="dashboard-reset" href="{% url 'staff_dashboard' %}">Reset</a>
+  </form>
+
+  <div class="dashboard-table-wrap">
+    <table class="dashboard-table">
+      <thead><tr>
+        <th>Booking ID</th><th>Customer</th><th>Contact</th><th>Service</th>
+        <th>Date &amp; Time</th><th>Price</th><th>Status</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+      {% for appointment in appointments %}
+      <tr>
+        <td><a class="booking-ref-link" href="{% url 'staff_appointment_detail' appointment.pk %}">{{ appointment.booking_reference|truncatechars:13 }}</a></td>
+        <td>{{ appointment.customer_name }}</td>
+        <td><a href="tel:{{ appointment.mobile_number }}">{{ appointment.mobile_number }}</a><small>{{ appointment.email }}</small></td>
+        <td>{{ appointment.service.service_name }}</td>
+        <td>{{ appointment.booking_date|date:"d M Y" }}<small>{{ appointment.booking_time|time:"h:i A" }}</small></td>
+        <td>₹{{ appointment.service.price|floatformat:0 }}</td>
+        <td><span class="status-badge status-{{ appointment.status }}">{% if appointment.status == "cancelled" %}Rejected{% else %}{{ appointment.get_status_display }}{% endif %}</span></td>
+        <td class="dashboard-row-actions">
+          <a class="dashboard-action" href="{% url 'staff_appointment_detail' appointment.pk %}">View</a>
+          {% if appointment.status == "pending" %}
+          <form method="post" action="{% url 'staff_accept_appointment' appointment.pk %}">
+            {% csrf_token %}<button class="dashboard-action action-accept" type="submit">Accept</button>
+          </form>
+          <form method="post" action="{% url 'staff_reject_appointment' appointment.pk %}" data-confirm-submit="Reject this appointment and notify the customer?">
+            {% csrf_token %}<button class="dashboard-action action-reject" type="submit">Reject</button>
+          </form>
+          {% elif appointment.status == "confirmed" %}
+          <form method="post" action="{% url 'staff_complete_appointment' appointment.pk %}" data-confirm-submit="Mark this appointment as completed?">
+            {% csrf_token %}<button class="dashboard-action action-complete" type="submit">Complete</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td class="dashboard-empty" colspan="8">No appointments match these filters.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <nav class="dashboard-pagination" aria-label="Booking pages">
+    {% if page_obj.has_previous %}<a href="?{% if page_filters %}{{ page_filters }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?{% if page_filters %}{{ page_filters }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

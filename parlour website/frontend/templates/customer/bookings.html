@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My Bookings | Celebrity Salon{% endblock %}
+{% block content %}
+<section class="customer-bookings section-pad">
+  <div class="dashboard-heading">
+    <div>
+      <span class="eyebrow">YOUR APPOINTMENTS</span>
+      <h1>My <em>Bookings</em></h1>
+      <p>View your appointment details and current status.</p>
+    </div>
+    <div class="dashboard-heading-actions">
+      <a class="button button-gold" href="{% url 'booking' %}">Book an appointment <span aria-hidden="true">↗</span></a>
+      <form method="post" action="{% url 'customer_logout' %}">
+        {% csrf_token %}
+        <button class="button button-outline" type="submit">Log out</button>
+      </form>
+    </div>
+  </div>
+  <div class="customer-bookings-list">
+    {% for appointment in appointments %}
+    <article class="customer-booking-card">
+      <div class="customer-booking-heading">
+        <div><span class="eyebrow">BOOKING REFERENCE</span><strong>{{ appointment.booking_reference|upper }}</strong></div>
+        <span class="status-badge status-{{ appointment.status }}">{% if appointment.status == "cancelled" %}Rejected{% else %}{{ appointment.get_status_display }}{% endif %}</span>
+      </div>
+      <dl class="booking-details-grid">
+        <div><dt>Customer</dt><dd>{{ appointment.customer_name }}</dd></div>
+        <div><dt>Service</dt><dd>{{ appointment.service.service_name }}</dd></div>
+        <div><dt>Date</dt><dd>{{ appointment.booking_date|date:"l, d M Y" }}</dd></div>
+        <div><dt>Time</dt><dd>{{ appointment.booking_time|time:"h:i A" }}</dd></div>
+        <div><dt>Price</dt><dd>₹{{ appointment.service.price|floatformat:0 }}</dd></div>
+        <div><dt>Requested</dt><dd>{{ appointment.created_at|date:"d M Y, h:i A" }}</dd></div>
+      </dl>
+      <p class="booking-status-message">
+        {% if appointment.status == "pending" %}Pending – Waiting for admin approval.
+        {% elif appointment.status == "confirmed" %}Confirmed – Appointment accepted by the salon.
+        {% elif appointment.status == "cancelled" %}Rejected – Appointment rejected by the salon.
+        {% else %}Completed – Service completed.{% endif %}
+      </p>
+    </article>
+    {% empty %}
+    <div class="empty-dashboard">
+      <h2>No bookings yet</h2>
+      <p>Your appointments will appear here after you request a booking.</p>
+      <a class="button button-gold" href="{% url 'booking' %}">Book an appointment <span aria-hidden="true">↗</span></a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Appointment Request Received | Celebrity Salon{% endblock %}
+{% block content %}
+<section class="confirmation-wrap">
+  <div class="confirmation-card">
+    <span class="confirmation-icon" aria-hidden="true">✓</span><span class="eyebrow">A LITTLE SOMETHING TO LOOK FORWARD TO</span>
+    <h1>Thank you,<br><em>{{ appointment.customer_name }}.</em></h1>
+    <p>Your appointment request is safely with us. Our team will follow up to confirm the details.</p>
+    <div class="confirmation-details">
+      <div><span>YOUR SERVICE</span><strong>{{ appointment.service.service_name }}</strong></div>
+      <div><span>DATE & TIME</span><strong>{{ appointment.booking_date|date:"l, j F Y" }} · {{ appointment.booking_time|time:"g:i A" }}</strong></div>
+      <div><span>REQUEST STATUS</span><strong>{{ appointment.get_status_display }}</strong></div>
+      <div><span>BOOKING REFERENCE</span><strong class="reference-code">TSS-{{ appointment.booking_reference|upper }}</strong></div>
+    </div>
+    <a class="button button-dark" href="{% url 'home' %}">Back to the studio <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Our Studio | Celebrity Salon{% endblock %}
+{% block content %}
+<section class="inner-hero">
+  <img src="https://images.unsplash.com/photo-1600948836101-f9ffda59d250?auto=format&fit=crop&w=1800&q=85" alt="" aria-hidden="true">
+  <div class="inner-hero-shade"></div>
+  <div class="inner-hero-copy"><span class="eyebrow">A SPACE TO FEEL LIKE YOU</span><h1>Care is at the<br><em>heart of it.</em></h1><p>Meet the people and purpose behind Celebrity Salon.</p></div>
+</section>
+<section class="about-story section-pad">
+  <div class="about-story-image"><img src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1100&q=85" alt="A welcoming, light-filled salon" loading="lazy"><span class="photo-label">A PLACE TO PAUSE</span></div>
+  <div class="about-story-copy"><span class="eyebrow">OUR STORY</span><h2>Beauty, without<br>the <em>noise.</em></h2><p>We believe your salon visit should feel like a deep breath. Celebrity Salon brings together thoughtful artistry, personal attention and a calm, considered space where you can simply be yourself.</p><p>From a quick refresh to a day that's all about you, our approach is always the same: listen first, care deeply, and let your own style lead.</p><a class="text-link" href="{% url 'services' %}">Discover our services <span aria-hidden="true">↗</span></a></div>
+</section>
+<section class="about-ritual section-pad">
+  <div class="about-ritual-copy"><span class="eyebrow">GENTLE, THOUGHTFUL CARE</span><h2>A little nature.<br><em>A lot of care.</em></h2><p>Where suitable for your service and skin, we favor gentle, botanical ingredients and Ayurveda-inspired rituals. Your beauty professional can explain the products used and check for sensitivities before we begin.</p><p>Natural ingredients can still cause reactions, and no treatment is right for everyone. Tell us about allergies or sensitivities so we can help you choose with care. Our services are cosmetic, not medical treatments.</p><a class="text-link" href="{% url 'contact' %}">Ask us about ingredients <span aria-hidden="true">↗</span></a></div>
+  <div class="about-ritual-images">
+    <img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85" alt="Skincare jars and botanical ingredients" loading="lazy">
+    <img src="https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=900&q=85" alt="A calming skincare treatment" loading="lazy">
+  </div>
+</section>
+<section class="stats-section">
+  <div><strong>4</strong><span>Service collections</span></div>
+  <div><strong>6 AM</strong><span>Opening time, every day</span></div>
+  <div><strong>7</strong><span>Days a week</span></div>
+  <div><strong>1:1</strong><span>Care shaped around you</span></div>
+</section>
+<section class="values-section section-pad">
+  <div class="section-heading"><div><span class="eyebrow">WHAT MATTERS TO US</span><h2>Little things, <em>big difference.</em></h2></div></div>
+  <div class="values-grid">
+    <article><span>01</span><h3>Listen, then create</h3><p>Your preferences and comfort shape every recommendation. The best look is one that feels like you.</p></article>
+    <article><span>02</span><h3>Thoughtful expertise</h3><p>Our beauty professionals bring care, craft and a considered touch to every service.</p></article>
+    <article><span>03</span><h3>Care in the details</h3><p>From the welcome to the finishing touch, we want your time here to feel special.</p></article>
+  </div>
+</section>
+<section class="about-cta"><span class="eyebrow">WE'D LOVE TO MEET YOU</span><h2>Your chair is <em>waiting.</em></h2><a class="button button-gold" href="{% url 'booking' %}">Book your visit <span aria-hidden="true">↗</span></a></section>
+{% endblock %}

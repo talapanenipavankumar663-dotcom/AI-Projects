@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Contact the Studio | Celebrity Salon{% endblock %}
+{% block content %}
+<section class="page-intro"><span class="eyebrow">WE'RE HERE FOR YOU</span><h1>Say hello.<br><em>We're listening.</em></h1><p>Questions, a special request, or just a little guidance? Send us a note.</p></section>
+<section class="contact-layout section-pad">
+  <div class="contact-details">
+    <div><span class="eyebrow">FIND US</span><h2>Good things start<br>with a <em>conversation.</em></h2></div>
+    <div class="contact-item"><span class="contact-symbol">01</span><div><h3>Visit</h3><a href="https://maps.google.com/?q={{ studio_address|urlencode }}" target="_blank" rel="noopener noreferrer">{{ studio_address }} · View map ↗</a></div></div>
+    <div class="contact-item"><span class="contact-symbol">02</span><div><h3>Call or WhatsApp</h3><a href="tel:{{ studio_phone }}">{{ studio_phone }}</a><br><a href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener noreferrer">Message us on WhatsApp ↗</a></div></div>
+    <div class="contact-item"><span class="contact-symbol">03</span><div><h3>Write</h3><a href="mailto:{{ studio_email }}">{{ studio_email }}</a></div></div>
+    <div class="contact-item"><span class="contact-symbol">04</span><div><h3>Opening hours</h3><p>{{ studio_weekday_hours }}<br>{{ studio_sunday_hours }}<br>Festival hours may vary; please call ahead.</p></div></div>
+    <a class="map-placeholder" href="https://maps.google.com/?q={{ studio_address|urlencode }}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">⌖</span><p>Find Celebrity Salon in {{ studio_address }} · Open map ↗</p></a>
+  </div>
+  <form class="form-card contact-form" method="post" novalidate>
+    {% csrf_token %}<h2>Send us a note</h2><p class="form-subtitle">We'd love to hear what's on your mind.</p>
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span>*</span>{% else %}<small> (optional)</small>{% endif %}</label>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+    <button class="button button-gold form-submit" type="submit">Send your message <span aria-hidden="true">↗</span></button>
+    <p class="form-privacy">Your note is stored securely for the studio team to follow up.</p>
+  </form>
+</section>
+{% endblock %}

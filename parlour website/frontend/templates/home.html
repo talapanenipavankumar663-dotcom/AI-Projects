@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Celebrity Salon | Reveal Your Natural Beauty{% endblock %}
+{% block content %}
+<canvas class="snowfall-canvas" aria-hidden="true"></canvas>
+<section class="hero">
+  <img class="hero-image" src="{% static 'images/beauty-reference.png' %}" alt="Luxury creams, serums and flowers arranged in a warmly lit beauty studio">
+  <div class="hero-shade"></div>
+  <div class="hero-content">
+    <span class="eyebrow hero-eyebrow"><span class="eyebrow-line"></span> DISCOVER THE ART OF BEAUTY</span>
+    <h1>Reveal Your<br><em>Natural Beauty</em></h1>
+    <span class="title-flourish" aria-hidden="true">✦</span>
+    <p class="hero-subtitle">Look Beautiful. Feel Confident.</p>
+    <p class="hero-description">Premium Beauty &amp; Hair Care Services<br>for Your Special You.</p>
+    <div class="hero-actions">
+      <a class="button button-gold" href="#services">Explore Services <span aria-hidden="true">→</span></a>
+      <a class="button button-outline" href="{% url 'booking' %}">Book Now <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="hero-services" aria-label="Our specialties">
+      <a href="{% url 'services' %}?category=hair"><span class="service-icon">✂</span><span>Hair<br>Styling</span></a>
+      <a href="{% url 'services' %}?category=skin"><span class="service-icon">❋</span><span>Skin<br>Care</span></a>
+      <a href="{% url 'services' %}?category=beauty"><span class="service-icon">✧</span><span>Beauty<br>Treatments</span></a>
+      <a href="{% url 'services' %}?category=bridal"><span class="service-icon">◇</span><span>Makeup<br>Services</span></a>
+    </div>
+  </div>
+  <div class="hero-side-note">A QUIETER KIND OF LUXURY <span></span> EST. FOR YOU</div>
+  <a class="scroll-cue" href="#welcome"><span></span> SCROLL TO DISCOVER</a>
+</section>
+
+{% if latest_appointment %}
+<aside class="booking-status-banner" role="status">
+  <p>
+    {% if latest_appointment.status == "pending" %}
+      Your appointment is waiting for salon confirmation.
+    {% elif latest_appointment.status == "confirmed" %}
+      Your appointment has been confirmed! We look forward to seeing you.
+    {% elif latest_appointment.status == "cancelled" %}
+      Unfortunately, your appointment request was rejected. Please choose another available slot.
+    {% else %}
+      Your recent appointment is complete. Thank you for visiting Celebrity Salon.
+    {% endif %}
+  </p>
+  <a class="text-link" href="{% url 'customer_bookings' %}">My Bookings <span aria-hidden="true">↗</span></a>
+</aside>
+{% endif %}
+
+<section class="welcome section-pad" id="welcome">
+  <div class="welcome-copy reveal">
+    <span class="eyebrow">A MOMENT THAT'S YOURS</span>
+    <h2>Beauty is personal.<br><em>We treat it that way.</em></h2>
+    <p>At Celebrity Salon, feeling good comes first. Our artists bring considered expertise, thoughtful products and a genuinely warm welcome to every appointment.</p>
+    <a class="text-link" href="{% url 'about' %}">Get to know us <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="welcome-image-wrap reveal">
+    <img src="https://images.unsplash.com/photo-1600948836101-f9ffda59d250?auto=format&fit=crop&w=1100&q=85" alt="Soft, sunlit beauty studio interior" loading="lazy">
+    <div class="image-caption"><span>CELEBRITY SALON</span><small>Care, in every detail.</small></div>
+    <span class="image-corner" aria-hidden="true">✦</span>
+  </div>
+</section>
+
+<section class="services-preview section-pad" id="services">
+  <div class="section-heading reveal">
+    <div><span class="eyebrow">A LITTLE SOMETHING FOR YOU</span><h2>Our signature <em>services</em></h2></div>
+    <a class="text-link" href="{% url 'services' %}">View all services <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="service-grid">
+    {% for service in services %}
+    <article class="service-card reveal">
+      <a class="service-photo" href="{% url 'service_detail' service.pk %}">
+        {% if service.image %}<img src="{{ service.image.url }}" alt="{{ service.service_name }}" loading="lazy">{% else %}<img src="{{ service.image_url }}" alt="{{ service.service_name }}" loading="lazy">{% endif %}
+        <span class="photo-arrow" aria-hidden="true">↗</span>
+      </a>
+      <div class="service-card-copy">
+        <span class="service-category">{{ service.get_category_display }} · {{ service.duration }} min</span>
+        <h3><a href="{% url 'service_detail' service.pk %}">{{ service.service_name }}</a></h3>
+        <div class="service-price-row"><span>From ₹{{ service.price|floatformat:0 }}</span><a href="{% url 'booking' %}?service={{ service.pk }}">Book <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </article>
+    {% empty %}
+    <p class="empty-note">Our service menu is being prepared. Please check back soon.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="quote-band">
+  <span class="eyebrow">COME AS YOU ARE</span>
+  <p>“A little time for yourself<br>can change <em>everything.</em>”</p>
+  <span class="quote-rule"></span>
+  <a class="text-link" href="{% url 'booking' %}">Make a little time <span aria-hidden="true">↗</span></a>
+</section>
+
+<section class="visit-strip section-pad">
+  <div class="visit-copy"><span class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span><h2>Ready for a little <em>you time?</em></h2></div>
+  <a class="button button-dark" href="{% url 'booking' %}">Find your appointment <span aria-hidden="true">↗</span></a>
+</section>
+{% endblock %}
